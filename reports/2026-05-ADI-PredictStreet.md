@@ -1,8 +1,8 @@
 # Findings Summary
 |ID|Title|Severity|
 |:-:|:---|:------:|
-|[C-01](https://github.com/nem0thefinder/Audits/blob/main/reports/2026-10-ADI-Predictstreet.md#c-01-converting-positions-before-voiding-causes-wcol-insolvency)|Converting Positions Before Voiding Causes WCOL Insolvency|Critical|
-|[L-01](https://github.com/nem0thefinder/Audits/blob/main/reports/2026-10-ADI-Predictstreet.md#l-01-exposed-setapprovalforall-in-negriskadapter)|Exposed setApprovalForAll in NegRiskAdapter|Low|
+|[C-01](https://github.com/nem0thefinder/Audits/blob/main/reports/2026-05-ADI-PredictStreet.md#c-01-converting-positions-before-voiding-causes-wcol-insolvency)|Converting Positions Before Voiding Causes WCOL Insolvency|Critical|
+|[L-01](https://github.com/nem0thefinder/Audits/blob/main/reports/2026-05-ADI-PredictStreet.md#l-01-exposed-setapprovalforall-in-negriskadapter)|Exposed setApprovalForAll in NegRiskAdapter|Low|
 
 # [C-01] Converting Positions Before Voiding Causes WCOL Insolvency
 
@@ -45,14 +45,14 @@ Alice calls `convertPositions(marketId, indexSet=0b001, 1000)` (bit 0 set = burn
 
 **Post-convert state:**
 
-|     | Alice | NO\\_TOKEN\\_BURN |
+|     | Alice | NO\_TOKEN\_BURN |
 | --- | --- | --- |
-| YES\\_A | 1000 | 0   |
-| NO\\_A | 0   | 1000 |
-| YES\\_B | 0 + 1000 | 0   |
-| NO\\_B | 0   | 1000 |
-| YES\\_C | 0 + 1000 | 0   |
-| NO\\_C | 0   | 1000 |
+| YES\_A | 1000 | 0   |
+| NO\_A | 0   | 1000 |
+| YES\_B | 0 + 1000 | 0   |
+| NO\_B | 0   | 1000 |
+| YES\_C | 0 + 1000 | 0   |
+| NO\_C | 0   | 1000 |
 
 -   WCOL: **1000 USDC backing, 3000 totalSupply** (2000 unbacked)
 
@@ -66,9 +66,9 @@ Every YES and NO token now redeems for **0.5 WCOL per unit**.
 
 | Redemption | CT payout | WCOL unwrap | USDC in pool after |
 | --- | --- | --- | --- |
-| `redeemPositions(A)`: 1000 YES\\_A | 500 WCOL | 500 USDC to Alice | 500 |
-| `redeemPositions(B)`: 1000 YES\\_B | 500 WCOL | 500 USDC to Alice | 0   |
-| `redeemPositions(C)`: 1000 YES\\_C | 500 WCOL | **REVERTS** -- 0 USDC | 0   |
+| `redeemPositions(A)`: 1000 YES\_A | 500 WCOL | 500 USDC to Alice | 500 |
+| `redeemPositions(B)`: 1000 YES\_B | 500 WCOL | 500 USDC to Alice | 0   |
+| `redeemPositions(C)`: 1000 YES\_C | 500 WCOL | **REVERTS** -- 0 USDC | 0   |
 
 ### Result
 
@@ -76,6 +76,10 @@ Every YES and NO token now redeems for **0.5 WCOL per unit**.
 -   Alice is owed: **1500 USDC** (3 x 500)
 -   Alice can recover: **1000 USDC** (pool exhausted after 2 redemptions)
 -   **500 USDC permanently lost** (locked as unredeemable WCOL)
+
+## Recommendation
+
+Pause position conversion (`convertPositions`) until the mechanism is redesigned. A complete fix needs an architectural change to how converted positions stay backed when a market is voided, which was beyond the scope of this audit.
 
 # [L-01] Exposed setApprovalForAll in NegRiskAdapter
 
